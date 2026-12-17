@@ -1078,8 +1078,11 @@ def admin():
 <datalist id="adm-zonas"></datalist>'''
     html = page('Administración · Inmoclic', 'Panel de administración de Inmoclic.', body)
     html = html.replace('<meta name="description"', '<meta name="robots" content="noindex, nofollow">\n<meta name="description"', 1)
-    html = html.replace('<link rel="stylesheet" href="assets/styles.css">', '<link rel="stylesheet" href="assets/styles.css">\n<link rel="stylesheet" href="assets/admin.css">', 1)
-    html = html.replace('<script src="assets/app.js"></script>', '<script src="assets/admin.js"></script>', 1)
+    css = f'<link rel="stylesheet" href="assets/styles.css?v={V_CSS}">'
+    js = f'<script src="assets/app.js?v={V_JS}"></script>'
+    assert css in html and js in html, 'page() cambió: actualizar admin()'
+    html = html.replace(css, f'{css}\n<link rel="stylesheet" href="assets/admin.css?v={_version("admin.css")}">', 1)
+    html = html.replace(js, f'<script src="assets/admin.js?v={_version("admin.js")}"></script>', 1)
     return html
 
 

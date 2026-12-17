@@ -477,8 +477,8 @@ def publicar_inmueble():
       {pills("Operación", "operacion", [("venta", "Venta"), ("alquiler", "Alquiler")], ["venta"], equal=True, extra_attr=" data-toggle-op")}
       {pills("Tipo de inmueble", "tipo", ["Casa", "Departamento", "Dúplex", "Terreno", "Local"], ["Casa"])}
       {field("Dirección o barrio", "zona", "Villa Morra, Asunción", "pin", required=True)}
-      <div data-only="venta" class="row-2">{field("Precio de venta", "precio", "175.000", "wallet", extra=' inputmode="numeric" data-money autocomplete="off"')}{select("Moneda", "moneda", ["USD", "Gs."], "wallet")}</div>
-      <div data-only="alquiler" class="row-2" hidden>{field("Alquiler mensual (Gs.)", "alquiler", "4.500.000", "wallet", extra=' inputmode="numeric" data-money autocomplete="off"')}{field("Expensas (Gs.)", "expensas", "600.000", "wallet", extra=' inputmode="numeric" data-money autocomplete="off"')}</div>
+      <div data-only="venta" class="row-2">{field("Precio de venta", "precio", "175.000", "wallet", required=True, extra=' inputmode="numeric" data-money autocomplete="off"')}{select("Moneda", "moneda", ["USD", "Gs."], "wallet")}</div>
+      <div data-only="alquiler" class="row-2" hidden>{field("Alquiler mensual (Gs.)", "alquiler", "4.500.000", "wallet", required=True, extra=' inputmode="numeric" data-money autocomplete="off"')}{field("Expensas (Gs.)", "expensas", "600.000", "wallet", extra=' inputmode="numeric" data-money autocomplete="off"')}</div>
       {by_tipo("Local", negocio("¿A qué negocio se puede destinar?"), "stack stack--s")}
       {by_tipo(VIVIENDA, pills("Dormitorios", "dormitorios", ["1", "2", "3", "4+"], ["3"], equal=True))}
       {by_tipo(VIVIENDA + " Local", pills("Baños", "banos", ["1", "2", "3", "4+"], ["2"], equal=True))}

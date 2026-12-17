@@ -33,6 +33,10 @@ de Supabase, así que la API REST automática de Supabase no expone nada; solo l
 | `POST /publicaciones` | Publicar pasos 1 a 3: crea el usuario y el inmueble "en revisión" |
 | `POST /auth/codigo`, `POST /auth/verificar`, `POST /auth/salir` | Ingreso con código por WhatsApp |
 | `GET /yo` | Datos de la sesión |
+| `GET/POST/DELETE /admin/sesion` | Panel: ver sesión, ingresar con la clave, salir |
+| `GET /admin/resumen` | Panel: totales de oferta y demanda |
+| `GET/POST /admin/inmuebles` | Panel: listar la oferta y moderar (aprobar, rechazar, pausar, volver a revisión) |
+| `GET /admin/busquedas` | Panel: listar la demanda |
 
 ## Despliegue
 
@@ -48,13 +52,23 @@ Variables opcionales (Settings → Environment Variables):
 | --- | --- |
 | `SESSION_SECRET` | Clave para firmar la sesión. Si no está, se usa `SUPABASE_JWT_SECRET` |
 | `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID` | Envío de códigos y alertas por WhatsApp (Cloud API de Meta) |
+| `ADMIN_CLAVE` | Clave del panel `/admin` (16 caracteres o más). Sin ella el panel no deja entrar |
 | `WHATSAPP_PLANTILLA_CODIGO`, `WHATSAPP_IDIOMA` | Nombre e idioma de la plantilla del código (por defecto `codigo_ingreso`, `es`) |
 
-## Moderación (mientras no hay panel de administración)
+## Panel de administración (`/admin`)
 
-Las publicaciones nuevas quedan en `estado = 'en_revision'`. Para aprobar una: Supabase → Table Editor → `inmuebles`,
-cambiar `estado` a `publicado`. El motor la cruza con las búsquedas en menos de un minuto. Si `zona_id` está vacío
-(la zona escrita no estaba en el catálogo), completarlo antes con el id de `zonas`.
+Muestra la oferta (inmuebles) y la demanda (búsquedas) con totales, filtros y búsqueda por texto.
+Los avisos nuevos quedan en `estado = 'en_revision'` y se moderan desde ahí:
+
+- **Aprobar y publicar**: pasa a `publicado` y el motor lo cruza con las búsquedas en el momento.
+  Si la zona escrita no está en el catálogo, el panel pide elegirla antes de aprobar.
+- **Rechazar**: pide un motivo (queda en `inmuebles.motivo_rechazo`). Se puede deshacer unos segundos.
+- **Pausar**, **Volver a publicar**, **Volver a revisión**. Cada cambio queda en la tabla `moderaciones`.
+
+Ingreso: con la clave `ADMIN_CLAVE` (variable de Vercel). Abre una cookie firmada solo para `/api/v1/admin`
+que dura 12 horas; cambiar la clave cierra todas las sesiones. Hay un límite de 8 intentos fallidos por IP cada
+15 minutos. Cuando el ingreso por WhatsApp funcione, también entra cualquier usuario con `usuarios.es_admin = true`.
+
 La cotización del dólar se actualiza agregando una fila en `tipos_cambio`.
 
 ## Desarrollo local
@@ -76,4 +90,4 @@ Para cambiar textos o estructura de las páginas: editar `web/src/build.py` o `w
 - Áreas privadas (`/mi-cuenta`, `/panel`) conectadas a la API: hoy muestran datos de ejemplo.
 - Envío por WhatsApp de alertas y códigos (proveedor y plantillas aprobadas por Meta).
 - Subida de fotos al bucket `fotos` y su procesamiento.
-- Panel de moderación y control antibots (Cloudflare Turnstile) en los formularios públicos.
+- Control antibots (Cloudflare Turnstile) en los formularios públicos.

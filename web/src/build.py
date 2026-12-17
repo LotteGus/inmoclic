@@ -563,7 +563,7 @@ THANKS = {
         conv='busqueda_compra_activada', title='Búsqueda activada', chip='Búsqueda activada', h1='¡Listo! Tu búsqueda está activa',
         sub='Te vamos a escribir al <strong data-phone>+595 981 000 000</strong> apenas aparezca una propiedad que encaje con lo que buscás.',
         sum_t='Tu búsqueda', sum_k='busqueda', sum=['Comprar', 'Casa', 'Villa Morra, Carmelitas', 'Hasta USD 180.000', '3 dorm.'],
-        steps=[('Ahora mismo', 'Te llega un WhatsApp de bienvenida. Respondé "Sí" para confirmar tu número.'), ('Todos los días', 'Comparamos cada aviso nuevo con tu búsqueda.'),
+        steps=[('Ahora mismo', 'Tu búsqueda quedó guardada y ya la estamos cruzando con los avisos publicados.'), ('Todos los días', 'Comparamos cada aviso nuevo con tu búsqueda.'),
                ('Cuando algo encaja', 'Te mandamos la propiedad con fotos, precio y ubicación.'), ('Si te interesa', 'Hablás directo con quien vende y coordinás la visita.')],
         tip='Si después de unos días no te llega nada, ampliá la zona o el presupuesto desde "Editar mi búsqueda".',
         primary=('Ver propiedades que ya encajan', 'mi-cuenta-coincidencias.html'), secondary=('Editar mi búsqueda', 'comprar.html')),
@@ -571,7 +571,7 @@ THANKS = {
         conv='busqueda_alquiler_activada', title='Búsqueda activada', chip='Búsqueda activada', h1='¡Listo! Ya estás primero en la fila',
         sub='Te avisamos al <strong data-phone>+595 981 000 000</strong> en el momento en que se publique un alquiler que encaje.',
         sum_t='Tu búsqueda', sum_k='busqueda', sum=['Alquilar', 'Departamento', 'Recoleta, Las Mercedes', 'Hasta Gs. 5.000.000', '2 dorm.', 'Acepta mascotas'],
-        steps=[('Ahora mismo', 'Te llega un WhatsApp de bienvenida. Respondé "Sí" para confirmar tu número.'), ('Al instante', 'Cada alquiler nuevo que encaja te llega apenas se publica.'),
+        steps=[('Ahora mismo', 'Tu búsqueda quedó guardada y ya la estamos cruzando con los avisos publicados.'), ('Al instante', 'Cada alquiler nuevo que encaja te llega apenas se publica.'),
                ('Respondé rápido', 'Los buenos alquileres vuelan: escribí al propietario desde el mismo mensaje.'), ('Visitá y decidí', 'Coordinás la visita directo con el propietario o la inmobiliaria.')],
         tip='Tené a mano tus documentos y garantía. Quien responde primero suele quedarse con el alquiler.',
         primary=('Ver alquileres disponibles', 'alquilar.html#resultados'), secondary=('Editar mi búsqueda', 'alquilar.html')),
@@ -604,8 +604,9 @@ def thanks(slug):
     <span class="chip">{d["chip"]}</span>
     <h1 class="h1">{d["h1"]}</h1>
     <p class="lead">{d["sub"]}</p>
+    <p class="chip" data-coincidencias hidden></p>
     <div class="summary"><div class="summary__head"><span>{d["sum_t"]}</span></div><div class="chips" data-summary="{d["sum_k"]}">{chips(d["sum"])}</div></div>
-    <div class="wa-box"><span class="icon-box icon-box--brand">{icon("chat")}</span><div><strong>Revisá tu WhatsApp</strong><small>Te mandamos un mensaje para confirmar tu número.</small></div></div>
+    <div class="wa-box"><span class="icon-box icon-box--brand">{icon("chat")}</span><div><strong>Agendá a Inmoclic</strong><small>Los avisos te llegan por WhatsApp a este número.</small></div></div>
   </div>
 </section>
 <section class="section" style="padding-block:32px 28px" aria-labelledby="ahora">

@@ -253,7 +253,7 @@
       p = postJSON('auth/verificar', { whatsapp: (store.get('contacto') || {}).whatsapp, codigo: codigo });
     } else p = Promise.resolve({});
     return p.then(function (j) {
-      if (j && j.id) store.set(kind + ':id', j.id);
+      if (j && j.id) { store.set(kind + ':id', j.id); store.set(kind + ':resultado', j); }
       return j;
     }, function (err) { if (btn) btn.disabled = false; throw err; });
   }
@@ -298,7 +298,8 @@
       if (k === 'superficie') v += ' m²';
       if (k === 'superficie_min') v = 'Desde ' + v + ' m²';
       if (k === 'terreno') v += ' m² de terreno';
-      if (k === 'presupuesto' || k === 'precio') v = 'Hasta ' + (data.moneda || '') + ' ' + v;
+      if (k === 'presupuesto') v = 'Hasta ' + (data.moneda || '') + ' ' + v;
+      if (k === 'precio') v = (data.moneda || '') + ' ' + v;
       if (k === 'alquiler') v = 'Gs. ' + v + ' / mes';
       if (k === 'operacion') v = v.charAt(0).toUpperCase() + v.slice(1);
       chips.push(v.replace(/\s+/g, ' ').trim());
@@ -372,6 +373,16 @@
   var qs = new URLSearchParams(location.search);
   document.querySelectorAll('[data-toast]').forEach(function (t) {
     if (qs.has(t.getAttribute('data-toast'))) t.hidden = false;
+  });
+
+  // ---- Gracias búsqueda: cuántos inmuebles ya encajan ----
+  document.querySelectorAll('[data-coincidencias]').forEach(function (el) {
+    var r = store.get('busqueda:resultado');
+    if (!r || !r.coincidencias) return;
+    el.textContent = r.coincidencias === 1
+      ? 'Ya encontramos 1 inmueble que encaja con tu búsqueda.'
+      : 'Ya encontramos ' + r.coincidencias + ' inmuebles que encajan con tu búsqueda.';
+    el.hidden = false;
   });
 
   // ---- Evento de conversión (páginas de gracias) ----

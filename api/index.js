@@ -9,10 +9,15 @@ import * as yo from '../servidor/v1/yo.js';
 import * as codigo from '../servidor/v1/auth/codigo.js';
 import * as verificar from '../servidor/v1/auth/verificar.js';
 import * as salir from '../servidor/v1/auth/salir.js';
+import * as adminSesion from '../servidor/v1/admin/sesion.js';
+import * as adminResumen from '../servidor/v1/admin/resumen.js';
+import * as adminInmuebles from '../servidor/v1/admin/inmuebles.js';
+import * as adminBusquedas from '../servidor/v1/admin/busquedas.js';
 
 const rutas = {
   salud, catalogos, demanda, busquedas, publicaciones, yo,
-  'auth/codigo': codigo, 'auth/verificar': verificar, 'auth/salir': salir
+  'auth/codigo': codigo, 'auth/verificar': verificar, 'auth/salir': salir,
+  'admin/sesion': adminSesion, 'admin/resumen': adminResumen, 'admin/inmuebles': adminInmuebles, 'admin/busquedas': adminBusquedas
 };
 
 export async function manejarApi(request) {

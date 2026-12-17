@@ -1017,6 +1017,71 @@ def panel_equipo():
 </div>'''
     return app_page('Equipo', 'Agentes de tu inmobiliaria y reparto de solicitudes.', 'a', 'Equipo', main)
 
+# ---------- Panel de administración (/admin) ----------
+# Solo la estructura: los datos llegan de /api/v1/admin/* con assets/admin.js. No se indexa.
+def admin():
+    body = f'''<header class="app-bar adm-bar"><div class="app-bar__in">
+  <div class="adm-brand">{logo("logo--header")}<span class="adm-tag">Administración</span></div>
+  <div class="app-bar__actions">
+    <a class="btn btn--text btn--m adm-hide-s" href="index.html" target="_blank" rel="noopener">Ver la web</a>
+    <button class="btn btn--secondary btn--m" type="button" data-salir hidden>Salir</button>
+  </div>
+</div></header>
+
+<main class="adm" id="contenido">
+  <div class="adm-cargando" data-vista="cargando" aria-live="polite"><span class="adm-spinner" aria-hidden="true"></span><span class="sr-only">Cargando…</span></div>
+
+  <section class="adm-login" data-vista="login" hidden>
+    <form class="adm-login__card stack" data-login novalidate>
+      <span class="icon-box icon-box--brand adm-login__icon">{icon("shield")}</span>
+      <div class="stack stack--xs">
+        <h1 class="h3">Panel de administración</h1>
+        <p class="muted">Ingresá con la clave de administración para moderar la oferta y ver la demanda.</p>
+      </div>
+      <div class="field">
+        <label class="label" for="adm-clave">Clave</label>
+        <div class="input">{icon("key")}<input id="adm-clave" name="clave" type="password" autocomplete="current-password" required autofocus>
+          <button class="adm-ojo" type="button" data-ver-clave aria-label="Mostrar la clave" aria-pressed="false">{icon("eye", "icon icon--s")}</button></div>
+      </div>
+      <p class="adm-error" data-login-error role="alert" hidden></p>
+      <button class="btn btn--primary btn--block" type="submit">Entrar</button>
+      <p class="small muted">Tu sesión dura 12 horas en este dispositivo.</p>
+    </form>
+  </section>
+
+  <div class="adm-app stack" data-vista="app" hidden>
+    <div class="adm-stats" data-resumen aria-live="polite"></div>
+
+    <nav class="adm-tabs" role="tablist" aria-label="Secciones">
+      <button type="button" role="tab" id="tab-oferta" aria-controls="panel-lista" data-tab="oferta">{icon("home", "icon icon--s")}Oferta <span class="adm-count" data-count-oferta hidden></span></button>
+      <button type="button" role="tab" id="tab-demanda" aria-controls="panel-lista" data-tab="demanda">{icon("search", "icon icon--s")}Demanda</button>
+    </nav>
+
+    <div class="adm-toolbar">
+      <div class="adm-seg" role="group" aria-label="Filtrar por estado" data-estados></div>
+      <div class="adm-toolbar__right">
+        <div class="input adm-search">{icon("search", "icon icon--s")}<input type="search" placeholder="Buscar por zona, nombre, WhatsApp o número" aria-label="Buscar" data-q><kbd class="adm-kbd adm-hide-s" aria-hidden="true">/</kbd></div>
+        <div class="input adm-select"><select aria-label="Operación" data-operacion><option value="">Venta y alquiler</option><option value="venta">Venta</option><option value="alquiler">Alquiler</option></select></div>
+        <button class="btn btn--secondary btn--m adm-icon-btn" type="button" data-refrescar aria-label="Actualizar">{icon("clock", "icon icon--s")}<span class="adm-hide-s">Actualizar</span></button>
+      </div>
+    </div>
+
+    <section id="panel-lista" role="tabpanel" aria-live="polite" aria-busy="false">
+      <p class="adm-total small muted" data-total></p>
+      <div class="adm-list" data-lista></div>
+      <div class="center"><button class="btn btn--secondary btn--m" type="button" data-mas hidden>Ver más</button></div>
+    </section>
+  </div>
+</main>
+
+<div class="adm-toasts" aria-live="polite" data-toasts></div>
+<datalist id="adm-zonas"></datalist>'''
+    html = page('Administración · Inmoclic', 'Panel de administración de Inmoclic.', body)
+    html = html.replace('<meta name="description"', '<meta name="robots" content="noindex, nofollow">\n<meta name="description"', 1)
+    html = html.replace('<link rel="stylesheet" href="assets/styles.css">', '<link rel="stylesheet" href="assets/styles.css">\n<link rel="stylesheet" href="assets/admin.css">', 1)
+    html = html.replace('<script src="assets/app.js"></script>', '<script src="assets/admin.js"></script>', 1)
+    return html
+
 
 PAGES = {
     'index': home,
@@ -1040,6 +1105,7 @@ PAGES = {
     'panel-solicitud': panel_solicitud,
     'panel-avisos': lambda: avisos_page('a'),
     'panel-equipo': panel_equipo,
+    'admin': admin,
 }
 for slug in THANKS:
     PAGES[slug] = (lambda s: (lambda: thanks(s)))(slug)
@@ -1047,7 +1113,7 @@ for slug in THANKS:
 
 def main(out):
     os.makedirs(os.path.join(out, 'assets'), exist_ok=True)
-    for f in ('styles.css', 'app.js', 'logo.svg'):
+    for f in ('styles.css', 'app.js', 'logo.svg', 'admin.css', 'admin.js'):
         shutil.copy(os.path.join(SRC, 'assets', f), os.path.join(out, 'assets', f))
     for slug, fn in PAGES.items():
         with open(os.path.join(out, f'{slug}.html'), 'w', encoding='utf-8') as fh:

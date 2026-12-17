@@ -15,9 +15,9 @@ export const POST = manejar(async (request) => {
   const whatsapp = f.whatsappE164(c.whatsapp);
   const op = f.operacion(p.operacion);
   const tipo = await buscarTipo(p.tipo);
-  if (!tipo) throw new HttpError(422, 'Falta elegir el tipo de inmueble.');
+  if (!tipo) throw new HttpError(422, 'Falta elegir el tipo de inmueble.', 2);
   const precio = op === 'alquiler' ? f.monto(p.alquiler ?? p.precio) : f.monto(p.precio);
-  if (!precio) throw new HttpError(422, op === 'alquiler' ? 'Falta el precio del alquiler.' : 'Falta el precio de venta.');
+  if (!precio) throw new HttpError(422, op === 'alquiler' ? 'Falta el precio del alquiler.' : 'Falta el precio de venta.', 2);
   const mon = op === 'alquiler' && p.alquiler ? 'PYG' : f.moneda(p.moneda, 'USD');
   const zona = await zonaId(p.zona);
   const { rubro_id, rubro_otro } = tipo.usa_rubro ? await rubro(p.negocio) : { rubro_id: null, rubro_otro: null };

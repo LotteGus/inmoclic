@@ -232,7 +232,11 @@
       body: JSON.stringify(body)
     }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (j) {
-        if (!r.ok) throw new Error(j.error || 'No pudimos guardar los datos. Probá de nuevo en un momento.');
+        if (!r.ok) {
+          var err = new Error(j.error || 'No pudimos guardar los datos. Probá de nuevo en un momento.');
+          err.paso = j.paso || null;
+          throw err;
+        }
         return j;
       });
     });
@@ -259,12 +263,22 @@
       box = document.createElement('p');
       box.setAttribute('data-form-error', '');
       box.setAttribute('role', 'alert');
-      box.className = 'small';
-      box.style.color = '#B42318';
+      box.style.cssText = 'color:#B42318;background:#FEF3F2;border:1px solid #FDA29B;border-radius:12px;padding:12px 14px;margin:4px 0 12px;font-weight:600;';
       var btn = form.querySelector('[type="submit"]');
       (btn ? btn.parentNode : form).insertBefore(box, btn || null);
     }
     box.textContent = err && err.message ? err.message : 'Algo salió mal. Probá de nuevo.';
+    if (err && err.paso === 2) {
+      // Falta un dato del paso 2 (por ejemplo el precio): link directo para completarlo
+      var op = ((store.get('publicacion') || {}).operacion || 'venta').toLowerCase();
+      var a = document.createElement('a');
+      a.href = 'publicar-inmueble.html?operacion=' + encodeURIComponent(op);
+      a.textContent = ' Completalo en el paso 2.';
+      a.style.color = 'inherit';
+      a.style.fontWeight = '700';
+      box.appendChild(a);
+    }
+    box.scrollIntoView({ block: 'center', behavior: 'smooth' });
   }
 
   // ---- Resúmenes ----

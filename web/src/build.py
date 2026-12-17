@@ -14,6 +14,17 @@ from html import escape
 SRC = os.path.dirname(os.path.abspath(__file__))
 LOGO = open(os.path.join(SRC, 'assets', 'logo.svg'), encoding='utf-8').read()
 
+
+def _version(nombre):
+    # Huella del archivo para que el navegador no use una copia vieja tras cada despliegue
+    import hashlib
+    with open(os.path.join(SRC, 'assets', nombre), 'rb') as fh:
+        return hashlib.sha256(fh.read()).hexdigest()[:10]
+
+
+V_CSS = _version('styles.css')
+V_JS = _version('app.js')
+
 ICONS = {
     'home': '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/>',
     'key': '<circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.3-9.3"/><path d="m16 7 3 3"/><path d="m18 5 2 2"/>',
@@ -113,11 +124,11 @@ def page(title, desc, body, conversion=None):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap">
-<link rel="stylesheet" href="assets/styles.css">
+<link rel="stylesheet" href="assets/styles.css?v={V_CSS}">
 </head>
 <body{conv}>
 {body}
-<script src="assets/app.js"></script>
+<script src="assets/app.js?v={V_JS}"></script>
 </body>
 </html>
 '''

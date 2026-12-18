@@ -38,6 +38,15 @@ de Supabase, así que la API REST automática de Supabase no expone nada; solo l
 | `GET/POST /admin/inmuebles` | Panel: listar la oferta y moderar (aprobar, rechazar, pausar, volver a revisión) |
 | `GET /admin/busquedas` | Panel: listar la demanda |
 
+## Elegir zonas en el mapa
+
+En Comprar y Alquilar, debajo de "¿Dónde?", los botones **Asunción** (barrios) y **Central** (ciudades) abren un mapa
+donde se tocan varias zonas (`web/src/assets/mapa-zonas.js`). Cada zona viaja como `zonas: ["Villa Morra, Asunción", "Luque, Central"]`
+y `POST /busquedas` guarda una fila por zona en `busqueda_zonas`. El texto libre sigue funcionando como antes.
+Los contornos están en `web/src/assets/mapa-zonas.json`, generado con `web/src/mapas/generar.py` a partir de OpenStreetMap (ODbL);
+los barrios y ciudades que OSM no tiene dibujados se completaron desde mapas de referencia. La migración `007_zonas_mapa.sql`
+agrega esos barrios y ciudades al catálogo.
+
 ## Despliegue
 
 1. Repositorio en GitHub importado en Vercel ("Add New → Project"). No hace falta tocar la configuración: `vercel.json` la trae.

@@ -24,6 +24,8 @@ def _version(nombre):
 
 V_CSS = _version('styles.css')
 V_JS = _version('app.js')
+V_MAPA = _version('mapa-zonas.js')
+V_MAPA_DATOS = _version('mapa-zonas.json')
 
 ICONS = {
     'home': '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/>',
@@ -141,6 +143,24 @@ def field(label, name, placeholder, ic, typ='text', value='', required=False, ex
     val = f' value="{escape(value)}"' if value else ''
     return f'''<div class="field"><label class="label" for="{fid}">{label}</label>
 <div class="input">{icon(ic)}<input id="{fid}" name="{name}" type="{typ}" placeholder="{escape(placeholder)}"{val}{req}{extra}></div></div>'''
+
+
+def zona_mapa(placeholder):
+    """¿Dónde?: texto libre + elegir varias zonas tocándolas en el mapa (assets/mapa-zonas.js)."""
+    return f'''<div class="field zona-mapa" data-mapa-zonas="assets/mapa-zonas.json?v={V_MAPA_DATOS}">
+<label class="label" for="f-zona">¿Dónde?</label>
+<div class="input">{icon("pin")}<input id="f-zona" name="zona" type="text" placeholder="{escape(placeholder)}" required autocomplete="off"></div>
+<div class="zona-mapa__elegidas" data-zonas-elegidas hidden aria-live="polite"></div>
+<p class="zona-mapa__o">o elegí varias zonas en el mapa</p>
+<div class="zona-mapa__botones">
+  <button type="button" class="zona-mapa__btn" data-mapa-abrir="asuncion">{MAPA_ICONO}<span><strong>Asunción</strong><small>Por barrios</small></span></button>
+  <button type="button" class="zona-mapa__btn" data-mapa-abrir="central">{MAPA_ICONO}<span><strong>Central</strong><small>Por ciudades</small></span></button>
+</div>
+<script src="assets/mapa-zonas.js?v={V_MAPA}" defer></script>
+</div>'''
+
+
+MAPA_ICONO = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14M15 6v14"/></svg>'
 
 
 def select(label, name, options, ic, extra='', placeholder=''):
@@ -348,7 +368,7 @@ def search_page(kind):
         intro = ('Para compradores', 'Contanos qué querés comprar', 'Activá tu búsqueda y te mandamos por WhatsApp solo las propiedades que encajan.')
         form = f'''
 {pills("Tipo de inmueble", "tipo", ["Casa", "Departamento", "Dúplex", "Terreno", "Local"], ["Casa"])}
-{field("¿Dónde?", "zona", "Barrio o ciudad: Villa Morra, Luque…", "pin", required=True)}
+{zona_mapa("Barrio o ciudad: Villa Morra, Luque…")}
 <div class="row-2">{field("Presupuesto máximo", "presupuesto", "180.000", "wallet", typ="text", extra=' inputmode="numeric" data-money autocomplete="off"')}{select("Moneda", "moneda", ["USD", "Gs."], "wallet")}</div>
 {by_tipo(VIVIENDA, pills("Dormitorios", "dormitorios", ["1", "2", "3", "4+"], ["3"], equal=True))}
 {by_tipo("Local", negocio("¿Para qué tipo de negocio?"), "stack stack--s")}
@@ -366,7 +386,7 @@ def search_page(kind):
         intro = ('Para inquilinos', 'Encontrá dónde vivir, antes que nadie', 'Decinos qué necesitás y te avisamos al instante cuando aparece algo que encaja.')
         form = f'''
 {pills("Tipo de inmueble", "tipo", ["Departamento", "Casa", "Dúplex", "Local"], ["Departamento"])}
-{field("¿Dónde?", "zona", "Barrio o ciudad: Recoleta, Las Mercedes…", "pin", required=True)}
+{zona_mapa("Barrio o ciudad: Recoleta, Las Mercedes…")}
 {field("Alquiler mensual máximo (Gs.)", "presupuesto", "5.000.000", "wallet", extra=' inputmode="numeric" data-money autocomplete="off"')}
 {by_tipo(VIVIENDA, pills("Dormitorios", "dormitorios", ["1", "2", "3", "4+"], ["2"], equal=True))}
 {by_tipo("Local", negocio("¿Para qué tipo de negocio?") + field("Superficie mínima (m²)", "superficie_min", "80", "ruler", extra=' inputmode="numeric"'), "stack stack--s")}
@@ -1116,7 +1136,7 @@ for slug in THANKS:
 
 def main(out):
     os.makedirs(os.path.join(out, 'assets'), exist_ok=True)
-    for f in ('styles.css', 'app.js', 'logo.svg', 'admin.css', 'admin.js'):
+    for f in ('styles.css', 'app.js', 'logo.svg', 'admin.css', 'admin.js', 'mapa-zonas.js', 'mapa-zonas.json'):
         shutil.copy(os.path.join(SRC, 'assets', f), os.path.join(out, 'assets', f))
     for slug, fn in PAGES.items():
         with open(os.path.join(out, f'{slug}.html'), 'w', encoding='utf-8') as fh:

@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap">
-<link rel="stylesheet" href="assets/styles.css?v=81f9e43ee1">
+<link rel="stylesheet" href="assets/styles.css?v=3b5b1f0edc">
 </head>
 <body>
 <header class="site-header">
@@ -38,8 +38,17 @@
       <input type="hidden" name="origen" value="alquiler">
       
 <fieldset><legend>Tipo de inmueble</legend><div class="pills"><label class="pill"><input type="radio" name="tipo" value="Departamento" checked><span>Departamento</span></label><label class="pill"><input type="radio" name="tipo" value="Casa"><span>Casa</span></label><label class="pill"><input type="radio" name="tipo" value="Dúplex"><span>Dúplex</span></label><label class="pill"><input type="radio" name="tipo" value="Local"><span>Local</span></label></div></fieldset>
-<div class="field"><label class="label" for="f-zona">¿Dónde?</label>
-<div class="input"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg><input id="f-zona" name="zona" type="text" placeholder="Barrio o ciudad: Recoleta, Las Mercedes…" required></div></div>
+<div class="field zona-mapa" data-mapa-zonas="assets/mapa-zonas.json?v=66082ec353">
+<label class="label" for="f-zona">¿Dónde?</label>
+<div class="input"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg><input id="f-zona" name="zona" type="text" placeholder="Barrio o ciudad: Recoleta, Las Mercedes…" required autocomplete="off"></div>
+<div class="zona-mapa__elegidas" data-zonas-elegidas hidden aria-live="polite"></div>
+<p class="zona-mapa__o">o elegí varias zonas en el mapa</p>
+<div class="zona-mapa__botones">
+  <button type="button" class="zona-mapa__btn" data-mapa-abrir="asuncion"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14M15 6v14"/></svg><span><strong>Asunción</strong><small>Por barrios</small></span></button>
+  <button type="button" class="zona-mapa__btn" data-mapa-abrir="central"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14M15 6v14"/></svg><span><strong>Central</strong><small>Por ciudades</small></span></button>
+</div>
+<script src="assets/mapa-zonas.js?v=58f248741c" defer></script>
+</div>
 <div class="field"><label class="label" for="f-presupuesto">Alquiler mensual máximo (Gs.)</label>
 <div class="input"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 12V8H6a2 2 0 0 1 0-4h12v4"/><path d="M4 6v12a2 2 0 0 0 2 2h14v-4"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg><input id="f-presupuesto" name="presupuesto" type="text" placeholder="5.000.000" inputmode="numeric" data-money autocomplete="off"></div></div>
 <div data-tipo="Casa Departamento Dúplex"><fieldset><legend>Dormitorios</legend><div class="pills pills--equal"><label class="pill"><input type="radio" name="dormitorios" value="1"><span>1</span></label><label class="pill"><input type="radio" name="dormitorios" value="2" checked><span>2</span></label><label class="pill"><input type="radio" name="dormitorios" value="3"><span>3</span></label><label class="pill"><input type="radio" name="dormitorios" value="4+"><span>4+</span></label></div></fieldset></div>

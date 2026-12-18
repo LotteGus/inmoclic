@@ -3,7 +3,7 @@
 import { db, HttpError } from '../../lib/db.js';
 import { manejar, json, leerJSON } from '../../lib/http.js';
 import * as f from '../../lib/formularios.js';
-import { tipoId, zonaId, rubro, caracteristicaIds } from '../../lib/catalogos.js';
+import { tipoId, zonaId, zonaIds, rubro, caracteristicaIds } from '../../lib/catalogos.js';
 import { usuarioPorWhatsapp, registrarConsentimiento } from '../../lib/usuarios.js';
 import { crearCookie } from '../../lib/sesion.js';
 
@@ -13,7 +13,9 @@ export const POST = manejar(async (request) => {
   const whatsapp = f.whatsappE164(c.whatsapp);
   const op = f.operacion(b.operacion || b.origen);
   const tipo = await tipoId(b.tipo);
-  const zona = await zonaId(b.zona);
+  // Zonas elegidas en el mapa (campo zonas, una por zona) o, si no hay, el texto libre de "¿Dónde?"
+  const delMapa = f.lista(b.zonas);
+  const zonas = delMapa.length ? await zonaIds(delMapa) : [await zonaId(b.zona)].filter(Boolean);
   const precioMax = f.monto(b.presupuesto);
   const mon = f.moneda(b.moneda, op === 'alquiler' ? 'PYG' : 'USD');
   const { rubro_id, rubro_otro } = await rubro(b.negocio);
@@ -39,7 +41,7 @@ export const POST = manejar(async (request) => {
               ${f.fecha(b.desde)}, ${frec}, 'borrador', ${f.texto(b.zona, 200)}, ${sql.json({ busqueda: b, contacto: { ...c, whatsapp: undefined } })})
       RETURNING id`;
     if (tipo) await tx`INSERT INTO busqueda_tipos (busqueda_id, tipo_id) VALUES (${nueva.id}, ${tipo})`;
-    if (zona) await tx`INSERT INTO busqueda_zonas (busqueda_id, zona_id) VALUES (${nueva.id}, ${zona})`;
+    for (const id of zonas) await tx`INSERT INTO busqueda_zonas (busqueda_id, zona_id) VALUES (${nueva.id}, ${id})`;
     for (const id of extras) {
       await tx`INSERT INTO busqueda_caracteristicas (busqueda_id, caracteristica_id, obligatoria) VALUES (${nueva.id}, ${id}, false)`;
     }
@@ -55,6 +57,6 @@ export const POST = manejar(async (request) => {
     [{ n: coincidencias }] = await sql`SELECT count(*)::int AS n FROM coincidencias WHERE busqueda_id = ${resultado.id}`;
   } catch (e) { console.error('procesar_eventos', e); }
 
-  return json({ id: String(resultado.id), coincidencias, zona_reconocida: Boolean(zona) },
+  return json({ id: String(resultado.id), coincidencias, zona_reconocida: zonas.length > 0, zonas: zonas.length },
     { status: 201, headers: { 'Set-Cookie': crearCookie(resultado.usuarioId) } });
 });
